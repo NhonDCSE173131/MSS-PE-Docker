@@ -1,0 +1,39 @@
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: account
+          uri: http://${ACCOUNT_SERVICE_HOST:localhost}:${ACCOUNT_SERVICE_PORT:8081}
+          predicates:
+            - Path=/api/accounts/**
+        - id: brand
+          uri: http://${BRAND_SERVICE_HOST:localhost}:${BRAND_SERVICE_PORT:8082}
+          predicates:
+            - Path=/api/brands/**
+        - id: blindbox
+          uri: http://${BLINDBOX_SERVICE_HOST:localhost}:${BLINDBOX_SERVICE_PORT:8083}
+          predicates:
+            - Path=/api/blindboxes/**
+        - id: category
+          uri: http://${BLINDBOX_SERVICE_HOST:localhost}:${BLINDBOX_SERVICE_PORT:8083}
+          predicates:
+            - Path=/api/categories/**
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+
+  main:
+    web-application-type: reactive
+
+spring.cloud.gateway.httpclient.connect-timeout: 5000
+spring.cloud.gateway.httpclient.response-timeout: 10s
+
+app:
+  jwt:
+    secret: UVcAqCZMKEXrpAOmkK3Ay1oe5QL8eORN/OQSK5pFxGQ=

@@ -1,0 +1,105 @@
+
+services:
+  # MS Account Service
+  ms-account:
+    build:
+      context: ./MSAccount_StudentCode
+      dockerfile: Dockerfile
+    container_name: pe-mss-account
+    environment:
+      - DB_HOST=host.docker.internal
+      - DB_PORT=1433
+      - DB_NAME=MSS301Summer25DBAccount
+      - DB_USER=sa
+      - DB_PASSWORD=123
+    ports:
+      - "8081:8081"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - pe-mss-network
+    restart: on-failure
+
+  # MS Brand Service
+  ms-brand:
+    build:
+      context: ./MSBrand_StudentCode
+      dockerfile: Dockerfile
+    container_name: pe-mss-brand
+    environment:
+      - DB_HOST=host.docker.internal
+      - DB_PORT=1433
+      - DB_NAME=MSS301Summer25DBBrand
+      - DB_USER=sa
+      - DB_PASSWORD=123
+    ports:
+      - "8082:8082"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - pe-mss-network
+    restart: on-failure
+
+  # MS BlindBox Service
+  ms-blindbox:
+    build:
+      context: ./MSBlindBox_StudentCode
+      dockerfile: Dockerfile
+    container_name: pe-mss-blindbox
+    environment:
+      - DB_HOST=host.docker.internal
+      - DB_PORT=1433
+      - DB_NAME=MSS301Summer25DBBlindBox
+      - DB_USER=sa
+      - DB_PASSWORD=123
+      - BRAND_SERVICE_URL=http://ms-brand:8082
+    ports:
+      - "8083:8083"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - ms-brand
+    networks:
+      - pe-mss-network
+    restart: on-failure
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: ./APIGateway_StudentCode
+      dockerfile: Dockerfile
+    container_name: pe-mss-gateway
+    environment:
+      - ACCOUNT_SERVICE_HOST=ms-account
+      - ACCOUNT_SERVICE_PORT=8081
+      - BRAND_SERVICE_HOST=ms-brand
+      - BRAND_SERVICE_PORT=8082
+      - BLINDBOX_SERVICE_HOST=ms-blindbox
+      - BLINDBOX_SERVICE_PORT=8083
+    ports:
+      - "8080:8080"
+    depends_on:
+      - ms-account
+      - ms-brand
+      - ms-blindbox
+    networks:
+      - pe-mss-network
+    restart: on-failure
+
+  # Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: pe-mss-frontend
+    ports:
+      - "3000:80"
+    networks:
+      - pe-mss-network
+    restart: unless-stopped
+
+networks:
+  pe-mss-network:
+    driver: bridge
+
+

@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PE MSS API Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+        }
+
+        .sidebar {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .content-area {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .auth-section {
+            margin-bottom: 20px;
+        }
+
+        .auth-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+
+        .account-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .account-btn {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .account-btn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .account-btn.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .account-btn .role-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        .role-admin { background: #ff4444; color: white; }
+        .role-moderator { background: #ff9800; color: white; }
+        .role-developer { background: #2196F3; color: white; }
+        .role-member { background: #4CAF50; color: white; }
+
+        .current-auth {
+            padding: 15px;
+            background: #f8f9ff;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+
+        .current-auth .label {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .jwt-display {
+            word-break: break-all;
+            padding: 8px;
+            background: white;
+            border-radius: 4px;
+            margin-top: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 10px;
+            max-height: 100px;
+            overflow-y: auto;
+            color: #666;
+        }
+
+        .api-section {
+            margin-bottom: 30px;
+        }
+
+        .api-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .port-badge {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: normal;
+        }
+
+        .api-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .api-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            transition: all 0.3s;
+        }
+
+        .api-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .api-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .api-method {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .method-GET { background: #4CAF50; color: white; }
+        .method-POST { background: #2196F3; color: white; }
+        .method-PUT { background: #ff9800; color: white; }
+        .method-DELETE { background: #f44336; color: white; }
+
+        .api-url {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #333;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+
+        .api-params {
+            margin-bottom: 10px;
+        }
+
+        .param-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-top: 5px;
+            font-size: 13px;
+        }
+
+        .api-body {
+            margin-bottom: 10px;
+        }
+
+        .body-textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .test-btn {
+            width: 100%;
+            padding: 10px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .test-btn:hover {
+            background: #5568d3;
+        }
+
+        .test-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .response-section {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .response-section.show {
+            display: block;
+        }
+
+        .response-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .status-code {
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .status-success { background: #4CAF50; color: white; }
+        .status-error { background: #f44336; color: white; }
+        .status-client-error { background: #ff9800; color: white; }
+
+        .response-time {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .response-body {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 12px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .no-auth-warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .clear-auth-btn {
+            width: 100%;
+            padding: 8px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .clear-auth-btn:hover {
+            background: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 PE MSS API Tester</h1>
+            <div class="subtitle">Test các API của microservices với JWT authentication</div>
+        </div>
+
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="auth-section">
+                    <h3>🔐 Authentication</h3>
+                    <div class="account-list">
+                        <button class="account-btn" onclick="loginAs('admin@blindboxes.vn', '@2', 'Administrator', event)">
+                            <div>👑 Admin</div>
+                            <span class="role-badge role-admin">Administrator</span>
+                        </button>
+                        <button class="account-btn" onclick="loginAs('michel@blindboxes.vn', '@2', 'Moderator', event)">
+                            <div>🛡️ Moderator</div>
+                            <span class="role-badge role-moderator">Moderator</span>
+                        </button>
+                        <button class="account-btn" onclick="loginAs('dev@blindboxes.vn', '@2', 'Developer', event)">
+                            <div>💻 Developer</div>
+                            <span class="role-badge role-developer">Developer</span>
+                        </button>
+                        <button class="account-btn" onclick="loginAs('john@blindboxes.vn', '@2', 'Member', event)">
+                            <div>👤 Member (Active)</div>
+                            <span class="role-badge role-member">Member</span>
+                        </button>
+                        <button class="account-btn" onclick="loginAs('vanavan@blindboxes.vn', '@2', 'Member', event)">
+                            <div>👤 Member (Inactive)</div>
+                            <span class="role-badge role-member">Member</span>
+                        </button>
+                    </div>
+                    <button class="clear-auth-btn" onclick="clearAuth()">🚫 No Authentication</button>
+                </div>
+
+                <div class="current-auth">
+                    <div class="label">Current User:</div>
+                    <div id="currentUser">No authentication</div>
+                    <div class="label" style="margin-top: 10px;">JWT Token:</div>
+                    <div class="jwt-display" id="jwtDisplay">None</div>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- API Gateway -->
+                <div class="api-section">
+                    <h3>🌐 API Gateway <span class="port-badge">Port: 8080</span></h3>
+                    <div class="api-grid">
+                        <!-- Login -->
+                        <div class="api-card">
+                            <div class="api-header">
+                                <span class="api-method method-POST">POST</span>
+                                <span style="font-size: 12px; color: #666;">No Auth Required</span>
+                            </div>
+                            <div class="api-url">http://localhost:8080/api/accounts/login</div>
+                            <div class="api-body">
+                                <label style="font-size: 13px; font-weight: bold;">Request Body:</label>
+                                <textarea class="body-textarea" id="login-body">{
+  "email": "admin@blindboxes.vn",
+  "password": "@2"
+}</textarea>
+                            </div>
+                            <button class="test-btn" onclick="testAPI('POST', 'http://localhost:8080/api/accounts/login', 'login-body', false, 'login-response')">Test API</button>
+                            <div class="response-section" id="login-response"></div>
+                        </div>
+
+                        <!-- List All BlindBoxes -->
+                        <div class="api-card">
+                            <div class="api-header">
+                                <span class="api-method method-GET">GET</span>
+                                <span style="font-size: 12px; color: #666;">No Auth Required</span>
+                            </div>
+                            <div class="api-url">http://localhost:8080/api/blindboxes</div>
+                            <button class="test-btn" onclick="testAPI('GET', 'http://localhost:8080/api/blindboxes', null, false, 'list-boxes-response')">Test API</button>
+                            <div class="response-section" id="list-boxes-response"></div>
+                        </div>
+
+                        <!-- Add BlindBox (Admin Only) -->
+                        <div class="api-card">
+                            <div class="api-header">
+                                <span class="api-method method-POST">POST</span>
+                                <span style="font-size: 12px; color: #f44336;">🔒 Admin Only</span>
+                            </div>
+                            <div class="api-url">http://localhost:8080/api/blindboxes</div>
+                            <div class="api-body">
+                                <label style="font-size: 13px; font-weight: bold;">Request Body:</label>
+                                <textarea class="body-textarea" id="add-box-body">{
+  "name": "New Awesome BlindBox Series",
+  "categoryId": 1,
+  "brandId": 1,
+  "rarity": "Ultra Rare",
+  "price": 79.99,
+  "releaseDate": "2025-11-13",
+  "stock": 50
+}</textarea>
+                            </div>
+                            <button class="test-btn" onclick="testAPI('POST', 'http://localhost:8080/api/blindboxes', 'add-box-body', true, 'add-box-response')">Test API</button>
+                            <div class="response-section" id="add-box-response"></div>
+                        </div>
+
+                        <!-- Update BlindBox (Admin Only) -->
+                        <div class="api-card">
+                            <div class="api-header">
+                                <span class="api-method method-PUT">PUT</span>
+                                <span style="font-size: 12px; color: #f44336;">🔒 Admin Only</span>
+                            </div>
+                            <div class="api-url">http://localhost:8080/api/blindboxes/{id}</div>
+                            <div class="api-params">
+                                <label style="font-size: 13px; font-weight: bold;">BlindBox ID:</label>
+                                <input type="number" class="param-input" id="update-box-id" placeholder="Enter BlindBox ID (e.g., 1)" value="1">
+                            </div>
+                            <div class="api-body">
+                                <label style="font-size: 13px; font-weight: bold;">Request Body:</label>
+                                <textarea class="body-textarea" id="update-box-body">{
+  "name": "Updated BlindBox Name",
+  "categoryId": 1,
+  "brandId": 1,
+  "rarity": "Legendary",
+  "price": 99.99,
+  "releaseDate": "2025-11-13",
+  "stock": 100
+}</textarea>
+                            </div>
+                            <button class="test-btn" onclick="testAPIWithParam('PUT', 'http://localhost:8080/api/blindboxes/', 'update-box-id', 'update-box-body', true, 'update-box-response')">Test API</button>
+                            <div class="response-section" id="update-box-response"></div>
+                        </div>
+
+                        <!-- Delete BlindBox (Admin Only) -->
+                        <div class="api-card">
+                            <div class="api-header">
+                                <span class="api-method method-DELETE">DELETE</span>
+                                <span style="font-size: 12px; color: #f44336;">🔒 Admin Only</span>
+                            </div>
+                            <div class="api-url">http://localhost:8080/api/blindboxes/{id}</div>
+                            <div class="api-params">
+                                <label style="font-size: 13px; font-weight: bold;">BlindBox ID:</label>
+                                <input type="number" class="param-input" id="delete-box-id" placeholder="Enter BlindBox ID to delete">
+                            </div>
+                            <button class="test-btn" onclick="testAPIWithParam('DELETE', 'http://localhost:8080/api/blindboxes/', 'delete-box-id', null, true, 'delete-box-response')">Test API</button>
+                            <div class="response-section" id="delete-box-response"></div>
+                        </div>
+
+                        <!-- List Brands -->
+                        <div class="api-card">
+                            <div class="api-header">
+                                <span class="api-method method-GET">GET</span>
+                                <span style="font-size: 12px; color: #666;">No Auth Required</span>
+                            </div>
+                            <div class="api-url">http://localhost:8080/api/brands</div>
+                            <button class="test-btn" onclick="testAPI('GET', 'http://localhost:8080/api/brands', null, false, 'list-brands-response')">Test API</button>
+                            <div class="response-section" id="list-brands-response"></div>
+                        </div>
+
+                        <!-- List Categories -->
+                        <div class="api-card">
+                            <div class="api-header">
+                                <span class="api-method method-GET">GET</span>
+                                <span style="font-size: 12px; color: #666;">No Auth Required</span>
+                            </div>
+                            <div class="api-url">http://localhost:8080/api/categories</div>
+                            <button class="test-btn" onclick="testAPI('GET', 'http://localhost:8080/api/categories', null, false, 'list-categories-response')">Test API</button>
+                            <div class="response-section" id="list-categories-response"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Direct MS Account -->
+                <div class="api-section">
+                    <h3>👤 MS Account (Direct) <span class="port-badge">Port: 8081</span></h3>
+                    <div class="api-grid">
+                        <div class="api-card">
+                            <div class="api-header">
+                                <span class="api-method method-POST">POST</span>
+                                <span style="font-size: 12px; color: #666;">No Auth Required</span>
+                            </div>
+                            <div class="api-url">http://localhost:8081/api/accounts/login</div>
+                            <div class="api-body">
+                                <textarea class="body-textarea" id="direct-login-body">{
+  "email": "admin@blindboxes.vn",
+  "password": "@2"
+}</textarea>
+                            </div>
+                            <button class="test-btn" onclick="testAPI('POST', 'http://localhost:8081/api/accounts/login', 'direct-login-body', false, 'direct-login-response')">Test API</button>
+                            <div class="response-section" id="direct-login-response"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Direct MS Brand -->
+                <div class="api-section">
+                    <h3>🏷️ MS Brand (Direct) <span class="port-badge">Port: 8082</span></h3>
+                    <div class="api-grid">
+                        <div class="api-card">
+                            <div class="api-header">
+                                <span class="api-method method-GET">GET</span>
+                            </div>
+                            <div class="api-url">http://localhost:8082/api/brands</div>
+                            <button class="test-btn" onclick="testAPI('GET', 'http://localhost:8082/api/brands', null, false, 'direct-brands-response')">Test API</button>
+                            <div class="response-section" id="direct-brands-response"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Direct MS BlindBox -->
+                <div class="api-section">
+                    <h3>📦 MS BlindBox (Direct) <span class="port-badge">Port: 8083</span></h3>
+                    <div class="api-grid">
+                        <div class="api-card">
+                            <div class="api-header">
+                                <span class="api-method method-GET">GET</span>
+                            </div>
+                            <div class="api-url">http://localhost:8083/api/blindboxes</div>
+                            <button class="test-btn" onclick="testAPI('GET', 'http://localhost:8083/api/blindboxes', null, false, 'direct-boxes-response')">Test API</button>
+                            <div class="response-section" id="direct-boxes-response"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentToken = null;
+        let currentUserInfo = 'No authentication';
+
+        async function loginAs(email, password, roleName, event) {
+            try {
+                const response = await fetch('http://localhost:8080/api/accounts/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    currentToken = data.token || data.jwt || data.accessToken;
+                    currentUserInfo = `${email} (${roleName})`;
+
+                    document.getElementById('currentUser').textContent = currentUserInfo;
+                    document.getElementById('jwtDisplay').textContent = currentToken || 'Login failed';
+
+                    // Highlight active button
+                    document.querySelectorAll('.account-btn').forEach(btn => btn.classList.remove('active'));
+                    if (event && event.target) {
+                        event.target.closest('.account-btn').classList.add('active');
+                    }
+
+                    alert(`✅ Logged in as ${roleName}!`);
+                } else {
+                    const errorText = await response.text();
+                    let errorMsg = errorText;
+                    try {
+                        const errorJson = JSON.parse(errorText);
+                        errorMsg = errorJson.message || errorJson.error || errorText;
+                    } catch (e) {
+                        // Keep original text if not JSON
+                    }
+                    alert(`❌ Login failed (${response.status}): ${errorMsg}`);
+                }
+            } catch (error) {
+                alert(`❌ Login error: ${error.message}`);
+            }
+        }
+
+        function clearAuth() {
+            currentToken = null;
+            currentUserInfo = 'No authentication';
+            document.getElementById('currentUser').textContent = currentUserInfo;
+            document.getElementById('jwtDisplay').textContent = 'None';
+            document.querySelectorAll('.account-btn').forEach(btn => btn.classList.remove('active'));
+            alert('🚫 Authentication cleared');
+        }
+
+        async function testAPI(method, url, bodyId, requireAuth, responseId) {
+            const responseDiv = document.getElementById(responseId);
+            responseDiv.innerHTML = '<div class="loading"><div class="spinner"></div>Loading...</div>';
+            responseDiv.classList.add('show');
+
+            const startTime = Date.now();
+
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                };
+
+                if (requireAuth && currentToken) {
+                    options.headers['Authorization'] = `Bearer ${currentToken}`;
+                }
+
+                if (bodyId && (method === 'POST' || method === 'PUT')) {
+                    options.body = document.getElementById(bodyId).value;
+                }
+
+                const response = await fetch(url, options);
+                const endTime = Date.now();
+                const duration = endTime - startTime;
+
+                let responseData;
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    responseData = await response.json();
+                } else {
+                    responseData = await response.text();
+                }
+
+                displayResponse(responseDiv, response.status, responseData, duration);
+            } catch (error) {
+                const endTime = Date.now();
+                const duration = endTime - startTime;
+                displayResponse(responseDiv, 0, { error: error.message }, duration, true);
+            }
+        }
+
+        async function testAPIWithParam(method, baseUrl, paramId, bodyId, requireAuth, responseId) {
+            const paramValue = document.getElementById(paramId).value;
+            if (!paramValue) {
+                alert('Please enter a parameter value!');
+                return;
+            }
+            const url = baseUrl + paramValue;
+            await testAPI(method, url, bodyId, requireAuth, responseId);
+        }
+
+        function displayResponse(container, statusCode, data, duration, isError = false) {
+            let statusClass = 'status-success';
+            if (isError || statusCode === 0) {
+                statusClass = 'status-error';
+            } else if (statusCode >= 400 && statusCode < 500) {
+                statusClass = 'status-client-error';
+            } else if (statusCode >= 500) {
+                statusClass = 'status-error';
+            }
+
+            const formattedData = typeof data === 'object' ? JSON.stringify(data, null, 2) : data;
+
+            container.innerHTML = `
+                <div class="response-header">
+                    <span class="status-code ${statusClass}">
+                        ${isError ? 'ERROR' : 'Status: ' + statusCode}
+                    </span>
+                    <span class="response-time">⏱️ ${duration}ms</span>
+                </div>
+                <div class="response-body">${formattedData}</div>
+            `;
+        }
+    </script>
+</body>
+</html>
+
