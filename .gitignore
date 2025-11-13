@@ -1,8 +1,15 @@
-# Maven
-target/
+# Maven - Only ignore build artifacts, keep essential files
+**/target/*.jar
+**/target/*.war
+**/target/*.original
+**/target/classes/
+**/target/test-classes/
+**/target/generated-sources/
+**/target/generated-test-sources/
+**/target/maven-archiver/
+**/target/maven-status/
+**/target/surefire-reports/
 !.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
 
 # IDE
 .idea/
@@ -31,6 +38,4 @@ dist/
 # Node modules (if any)
 node_modules/
 
-# Word documents
-*.docx
 
